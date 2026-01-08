@@ -1,9 +1,8 @@
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
 import * as readline from "node:readline";
-import { createReadStream, createWriteStream, type WriteStream } from "node:fs";
-import { type Edge, type Vertex } from "./graph.ts";
-import { type GraphioStorage } from "./storage.ts";
+import { createReadStream } from "node:fs";
+import { type Edge, type Vertex, type GraphioStorage } from "@graphio/core";
 
 export class FileStorage implements GraphioStorage {
   private baseDir: string;

@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { Graphio } from "../src/graph/graph.ts";
-import { InMemoryStorage } from "../src/graph/memory.ts";
+import { Graphio } from "@graphio/core";
+import { InMemoryStorage } from "@graphio/storage-memory";
 
 describe("Graphio", () => {
   test("addVertex lancia errore se il vertice esiste già", async () => {

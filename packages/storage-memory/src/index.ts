@@ -1,5 +1,4 @@
-import { type Edge, type Vertex } from "./graph.ts";
-import { type GraphioStorage } from "./storage.ts";
+import { type Edge, type Vertex, type GraphioStorage } from "@graphio/core";
 
 export class InMemoryStorage implements GraphioStorage {
   private vertices: Map<string, Vertex> = new Map();

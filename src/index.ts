@@ -1,5 +1,5 @@
-import { Graphio } from "./graph/graph.ts";
-import { FileStorage } from "./graph/file.ts";
+import { Graphio } from "@graphio/core";
+import { FileStorage } from "@graphio/storage-file";
 import * as fs from "node:fs/promises";
 
 const storage = new FileStorage("./test-db");
