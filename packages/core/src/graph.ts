@@ -43,25 +43,6 @@ export class Graphio {
   }
 
   /**
-   * Retrieves a vertex by its ID.
-   * @param id The unique identifier of the vertex.
-   * @returns {Promise<Vertex | undefined>} The vertex if found, otherwise undefined.
-   */
-  async getVertex(id: string) {
-    return await this.storage.getVertex(id);
-  }
-
-  /**
-   * Retrieves an edge between two vertices.
-   * @param from The ID of the source vertex.
-   * @param to The ID of the target vertex.
-   * @returns {Promise<Edge | undefined>} The edge if found, otherwise undefined.
-   */
-  async getEdge(from: string, to: string) {
-    return await this.storage.getEdge(from, to);
-  }
-
-  /**
    * Starts a new Gremlin query.
    * @returns {GremlinQuery<any>} A new Gremlin query instance.
    */

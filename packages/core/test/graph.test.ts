@@ -26,22 +26,6 @@ describe("Graphio", () => {
     });
   });
 
-  test("getVertex and getEdge delegate to storage", async () => {
-    const storage = new InMemoryStorage();
-    const graph = new Graphio(storage);
-    const v = { id: "1", label: "person", properties: {} };
-    const e = { from: "1", to: "2", label: "knows" };
-
-    await graph.addVertex(v);
-    await graph.addEdge(e);
-
-    const vertex = await graph.getVertex("1");
-    const edge = await graph.getEdge("1", "2");
-
-    assert.deepStrictEqual(vertex, v);
-    assert.deepStrictEqual(edge, e);
-  });
-
   test("gremlin() returns a GremlinQuery instance", async () => {
     const storage = new InMemoryStorage();
     const graph = new Graphio(storage);
