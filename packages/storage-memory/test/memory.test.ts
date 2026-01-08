@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { InMemoryStorage } from "@graphio/storage-memory";
-import { type Vertex, type Edge } from "@graphio/core";
+import { InMemoryStorage } from "../src/index";
+import { type Vertex, type Edge } from "../../core/src/index";
 
 describe("InMemoryStorage", () => {
   test("addVertex and getVertex", async () => {

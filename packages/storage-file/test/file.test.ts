@@ -2,8 +2,8 @@ import { test, describe, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
-import { FileStorage } from "@graphio/storage-file";
-import { type Vertex, type Edge } from "@graphio/core";
+import { FileStorage } from "../src/index";
+import { type Vertex, type Edge } from "../../core/src/index";
 
 const TEST_DB_DIR = path.join(process.cwd(), "test-db");
 

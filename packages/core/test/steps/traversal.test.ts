@@ -1,8 +1,8 @@
 import { test, describe, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { InMemoryStorage } from "@graphio/storage-memory";
-import * as traversal from "../../packages/core/src/steps/traversal.ts";
-import { type Edge, type Vertex } from "@graphio/core";
+import { InMemoryStorage } from "../../../storage-memory/src/index";
+import * as traversal from "../../src/steps/traversal";
+import { type Edge, type Vertex } from "../../src/index";
 
 describe("Steps: Traversal", () => {
   let storage: InMemoryStorage;

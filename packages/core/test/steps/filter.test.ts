@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import * as filter from "../../packages/core/src/steps/filter.ts";
-import { type Vertex, type Edge, type QueryElement } from "@graphio/core";
+import * as filter from "../../src/steps/filter";
+import { type Vertex, type Edge, type QueryElement } from "../../src/index";
 
 describe("Steps: Filter", () => {
   const vertices: Vertex[] = [

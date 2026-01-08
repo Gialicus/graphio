@@ -1,7 +1,7 @@
 import { test, describe, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { Graphio } from "@graphio/core";
-import { InMemoryStorage } from "@graphio/storage-memory";
+import { Graphio } from "../src/index";
+import { InMemoryStorage } from "../../storage-memory/src/index";
 
 describe("GremlinQuery", () => {
   let graph: Graphio;

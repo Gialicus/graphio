@@ -1,7 +1,7 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import * as extraction from "../../packages/core/src/steps/extraction.ts";
-import { type QueryElement, type Vertex } from "@graphio/core";
+import * as extraction from "../../src/steps/extraction";
+import { type QueryElement, type Vertex } from "../../src/index";
 
 describe("Steps: Extraction", () => {
   const vertices: Vertex[] = [
