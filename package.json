@@ -22,7 +22,8 @@
     "@graphio/core": "*",
     "@graphio/storage-file": "*",
     "@graphio/storage-memory": "*",
-    "@graphio/storage-sqlite": "*"
+    "@graphio/storage-sqlite": "*",
+    "@graphio/storage-mongodb": "*"
   },
   "devDependencies": {
     "@types/node": "^25.0.3",

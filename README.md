@@ -10,6 +10,7 @@ This monorepo consists of the following packages:
 - **[`@graphio/storage-memory`](./packages/storage-memory)**: In-memory storage implementation.
 - **[`@graphio/storage-file`](./packages/storage-file)**: JSONL file storage implementation.
 - **[`@graphio/storage-sqlite`](./packages/storage-sqlite)**: SQLite storage implementation using native `node:sqlite`.
+- **[`@graphio/storage-mongodb`](./packages/storage-mongodb)**: MongoDB storage implementation.
 
 ## Installation
 
