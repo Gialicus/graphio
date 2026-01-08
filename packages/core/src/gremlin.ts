@@ -10,7 +10,7 @@ import * as traversal from "./steps/traversal.ts";
 import * as filter from "./steps/filter.ts";
 import * as extraction from "./steps/extraction.ts";
 
-export class GremlinQuery {
+export class GremlinQuery<T = any> {
   private storage: GraphioStorage;
   private steps: QueryStep[] = [];
   private queryType: QueryType = QueryType.VERTICES;
@@ -25,117 +25,123 @@ export class GremlinQuery {
     this.queryType = queryType;
   }
 
-  private clone(newStep?: QueryStep, newType?: QueryType): GremlinQuery {
-    return new GremlinQuery(
+  private clone<NewT = T>(
+    newStep?: QueryStep,
+    newType?: QueryType
+  ): GremlinQuery<NewT> {
+    return new GremlinQuery<NewT>(
       this.storage,
       newStep ? [...this.steps, newStep] : [...this.steps],
       newType ?? this.queryType
     );
   }
 
-  V(ids?: string | string[]): GremlinQuery {
-    return this.clone({ type: "V", ids }, QueryType.VERTICES);
+  V(ids?: string | string[]): GremlinQuery<Vertex> {
+    return this.clone<Vertex>({ type: "V", ids }, QueryType.VERTICES);
   }
 
-  E(): GremlinQuery {
-    return this.clone({ type: "E" }, QueryType.EDGES);
+  E(): GremlinQuery<Edge> {
+    return this.clone<Edge>({ type: "E" }, QueryType.EDGES);
   }
 
-  out(label?: string): GremlinQuery {
-    return this.clone({ type: "out", label }, QueryType.VERTICES);
+  out(label?: string): GremlinQuery<Vertex> {
+    return this.clone<Vertex>({ type: "out", label }, QueryType.VERTICES);
   }
 
-  in(label?: string): GremlinQuery {
-    return this.clone({ type: "in", label }, QueryType.VERTICES);
+  in(label?: string): GremlinQuery<Vertex> {
+    return this.clone<Vertex>({ type: "in", label }, QueryType.VERTICES);
   }
 
-  both(label?: string): GremlinQuery {
-    return this.clone({ type: "both", label }, QueryType.VERTICES);
+  both(label?: string): GremlinQuery<Vertex> {
+    return this.clone<Vertex>({ type: "both", label }, QueryType.VERTICES);
   }
 
-  outE(label?: string): GremlinQuery {
-    return this.clone({ type: "outE", label }, QueryType.EDGES);
+  outE(label?: string): GremlinQuery<Edge> {
+    return this.clone<Edge>({ type: "outE", label }, QueryType.EDGES);
   }
 
-  inE(label?: string): GremlinQuery {
-    return this.clone({ type: "inE", label }, QueryType.EDGES);
+  inE(label?: string): GremlinQuery<Edge> {
+    return this.clone<Edge>({ type: "inE", label }, QueryType.EDGES);
   }
 
-  bothE(label?: string): GremlinQuery {
-    return this.clone({ type: "bothE", label }, QueryType.EDGES);
+  bothE(label?: string): GremlinQuery<Edge> {
+    return this.clone<Edge>({ type: "bothE", label }, QueryType.EDGES);
   }
 
-  inV(): GremlinQuery {
-    return this.clone({ type: "inV" }, QueryType.VERTICES);
+  inV(): GremlinQuery<Vertex> {
+    return this.clone<Vertex>({ type: "inV" }, QueryType.VERTICES);
   }
 
-  outV(): GremlinQuery {
-    return this.clone({ type: "outV" }, QueryType.VERTICES);
+  outV(): GremlinQuery<Vertex> {
+    return this.clone<Vertex>({ type: "outV" }, QueryType.VERTICES);
   }
 
-  otherV(): GremlinQuery {
-    return this.clone({ type: "otherV" }, QueryType.VERTICES);
+  otherV(): GremlinQuery<Vertex> {
+    return this.clone<Vertex>({ type: "otherV" }, QueryType.VERTICES);
   }
 
-  has(key: string, value?: unknown): GremlinQuery {
+  has(key: string, value?: unknown): GremlinQuery<T> {
     return this.clone({ type: "has", key, value });
   }
 
-  hasLabel(label: string | string[]): GremlinQuery {
+  hasLabel(label: string | string[]): GremlinQuery<T> {
     return this.clone({ type: "hasLabel", label });
   }
 
-  hasId(id: string | string[]): GremlinQuery {
+  hasId(id: string | string[]): GremlinQuery<T> {
     return this.clone({ type: "hasId", id });
   }
 
-  values(keys?: string | string[]): GremlinQuery {
-    return this.clone({ type: "values", keys }, QueryType.VALUES);
+  values(keys?: string | string[]): GremlinQuery<any> {
+    return this.clone<any>({ type: "values", keys }, QueryType.VALUES);
   }
 
-  label(): GremlinQuery {
-    return this.clone({ type: "label" }, QueryType.LABELS);
+  label(): GremlinQuery<string> {
+    return this.clone<string>({ type: "label" }, QueryType.LABELS);
   }
 
-  id(): GremlinQuery {
-    return this.clone({ type: "id" }, QueryType.IDS);
+  id(): GremlinQuery<string> {
+    return this.clone<string>({ type: "id" }, QueryType.IDS);
   }
 
-  properties(): GremlinQuery {
-    return this.clone({ type: "properties" }, QueryType.PROPERTIES);
+  properties(): GremlinQuery<Record<string, any>> {
+    return this.clone<Record<string, any>>(
+      { type: "properties" },
+      QueryType.PROPERTIES
+    );
   }
 
-  limit(n: number): GremlinQuery {
+  limit(n: number): GremlinQuery<T> {
     return this.clone({ type: "limit", n });
   }
 
-  skip(n: number): GremlinQuery {
+  skip(n: number): GremlinQuery<T> {
     return this.clone({ type: "skip", n });
   }
 
-  range(start: number, end: number): GremlinQuery {
+  range(start: number, end: number): GremlinQuery<T> {
     return this.clone({ type: "range", start, end });
   }
 
-  dedup(): GremlinQuery {
+  dedup(): GremlinQuery<T> {
     return this.clone({ type: "dedup" });
   }
 
-  withPath(): GremlinQuery {
+  withPath(): GremlinQuery<T> {
     return this.clone({ type: "withPath" });
   }
 
-  async toArray(): Promise<QueryElement[]> {
-    const results: QueryElement[] = [];
+  async toArray(): Promise<T[]> {
+    const results: T[] = [];
     for await (const item of this) {
-      results.push(item);
+      results.push(item as T);
     }
     return results;
   }
 
-  async first(): Promise<QueryElement | undefined> {
+  async first(): Promise<T | undefined> {
     for await (const item of this) {
-      return item;
+      return item as T;
     }
     return undefined;
   }
@@ -148,16 +154,14 @@ export class GremlinQuery {
     return count;
   }
 
-  async forEach(
-    fn: (item: QueryElement) => void | Promise<void>
-  ): Promise<void> {
+  async forEach(fn: (item: T) => void | Promise<void>): Promise<void> {
     for await (const item of this) {
-      await fn(item);
+      await fn(item as T);
     }
   }
 
-  async *[Symbol.asyncIterator](): AsyncIterableIterator<QueryElement> {
-    yield* this.execute();
+  async *[Symbol.asyncIterator](): AsyncIterableIterator<T> {
+    yield* this.execute() as AsyncIterableIterator<T>;
   }
 
   private async *execute(): AsyncIterableIterator<QueryElement> {

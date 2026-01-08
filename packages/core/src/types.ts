@@ -11,7 +11,7 @@ export type Edge = {
   label: string;
 };
 
-export type QueryElement = Vertex | Edge | string | unknown;
+export type QueryElement = Vertex | Edge | any;
 
 export const QueryType = {
   VERTICES: "VERTICES",

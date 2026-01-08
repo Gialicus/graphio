@@ -151,13 +151,13 @@ describe("GremlinQuery", () => {
 
   test("withPath() traccia correttamente il percorso", async () => {
     // John (1) -> Jane (2) -> Bob (3)
-    const results = (await graph
+    const results = await graph
       .gremlin()
       .V("1")
       .out("friend")
       .out("friend")
       .withPath()
-      .toArray()) as any[];
+      .toArray();
 
     assert.strictEqual(results.length, 1);
     assert.strictEqual(results[0].id, "3");

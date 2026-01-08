@@ -30,7 +30,7 @@ export class Graphio {
     return await this.storage.getEdge(from, to);
   }
 
-  gremlin(): GremlinQuery {
-    return new GremlinQuery(this.storage);
+  gremlin(): GremlinQuery<any> {
+    return new GremlinQuery<any>(this.storage);
   }
 }

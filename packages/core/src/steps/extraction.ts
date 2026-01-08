@@ -3,7 +3,7 @@ import { type QueryElement, isVertex, isEdge } from "../types.ts";
 export async function* extractValues(
   source: AsyncIterable<QueryElement>,
   keys?: string | string[]
-): AsyncIterableIterator<unknown> {
+): AsyncIterableIterator<any> {
   const keyArray = keys ? (Array.isArray(keys) ? keys : [keys]) : undefined;
   for await (const item of source) {
     if (!isVertex(item)) continue;
@@ -43,7 +43,7 @@ export async function* extractIds(
 
 export async function* extractProperties(
   source: AsyncIterable<QueryElement>
-): AsyncIterableIterator<Record<string, unknown>> {
+): AsyncIterableIterator<Record<string, any>> {
   for await (const item of source) {
     if (isVertex(item)) yield item.properties;
   }
