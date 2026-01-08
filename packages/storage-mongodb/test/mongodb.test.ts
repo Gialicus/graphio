@@ -8,7 +8,7 @@ import { type Vertex, type Edge } from "../../core/src/index";
 const MONGO_URI = process.env.MONGO_URI || "mongodb://localhost:27017";
 const DB_NAME = "graphio_test_db";
 
-describe("MongoDBStorage", { skip: !process.env.RUN_MONGODB_TESTS }, () => {
+describe("MongoDBStorage", { skip: !process.env.MONGO_URI }, () => {
   let storage: MongoDBStorage;
 
   beforeEach(async () => {
