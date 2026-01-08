@@ -1,4 +1,4 @@
-import { type QueryElement, isVertex, isEdge } from "../types.ts";
+import { type QueryElement, isVertex, isEdge } from "../types";
 
 export async function* extractValues(
   source: AsyncIterable<QueryElement>,

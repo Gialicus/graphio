@@ -1,6 +1,6 @@
-import { type GraphioStorage } from "./storage.ts";
-import { GremlinQuery } from "./gremlin.ts";
-import { type Vertex, type Edge } from "./types.ts";
+import { type GraphioStorage } from "./storage";
+import { GremlinQuery } from "./gremlin";
+import { type Vertex, type Edge } from "./types";
 
 export class Graphio {
   private storage: GraphioStorage;

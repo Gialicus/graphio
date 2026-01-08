@@ -20,9 +20,13 @@ describe("FileStorage", () => {
   });
 
   test("addVertex e getVertex persistente", async () => {
-    const v: Vertex = { id: "v1", label: "person", properties: { name: "Alice" } };
+    const v: Vertex = {
+      id: "v1",
+      label: "person",
+      properties: { name: "Alice" },
+    };
     await storage.addVertex(v);
-    
+
     // Verifica istanza corrente
     const result1 = await storage.getVertex("v1");
     assert.deepStrictEqual(result1, v);
@@ -37,7 +41,7 @@ describe("FileStorage", () => {
   test("addEdge e getEdge persistente", async () => {
     const e: Edge = { from: "v1", to: "v2", label: "knows" };
     await storage.addEdge(e);
-    
+
     const result = await storage.getEdge("v1", "v2");
     assert.deepStrictEqual(result, e);
 
@@ -56,21 +60,21 @@ describe("FileStorage", () => {
     for await (const edge of storage.getEdgesByFrom("v1")) {
       results.push(edge);
     }
-    
+
     assert.strictEqual(results.length, 2);
-    assert.ok(results.some(e => e.to === "v2"));
-    assert.ok(results.some(e => e.to === "v3"));
+    assert.ok(results.some((e) => e.to === "v2"));
+    assert.ok(results.some((e) => e.to === "v3"));
   });
 
   test("getVertexIds con filtro", async () => {
     await storage.addVertex({ id: "1", label: "A", properties: {} });
     await storage.addVertex({ id: "2", label: "B", properties: {} });
-    
+
     const ids: string[] = [];
-    for await (const id of storage.getVertexIds(v => v.label === "B")) {
+    for await (const id of storage.getVertexIds((v) => v.label === "B")) {
       ids.push(id);
     }
-    
+
     assert.strictEqual(ids.length, 1);
     assert.strictEqual(ids[0], "2");
   });

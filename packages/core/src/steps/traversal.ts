@@ -1,5 +1,11 @@
-import { type GraphioStorage } from "../storage.ts";
-import { type Edge, type Vertex, type QueryElement, isVertex, isEdge } from "../types.ts";
+import { type GraphioStorage } from "../storage";
+import {
+  type Edge,
+  type Vertex,
+  type QueryElement,
+  isVertex,
+  isEdge,
+} from "../types";
 
 export async function* traverseOut(
   storage: GraphioStorage,
@@ -58,7 +64,9 @@ export async function* traverseBoth(
     for await (const edge of storage.getEdgesByFrom(item.id, label)) {
       const vertex = await storage.getVertex(edge.to);
       if (vertex) {
-        yield pathEnabled ? { ...vertex, path: `${item.path}/${vertex.id}` } : vertex;
+        yield pathEnabled
+          ? { ...vertex, path: `${item.path}/${vertex.id}` }
+          : vertex;
       }
     }
 
@@ -66,7 +74,9 @@ export async function* traverseBoth(
     for await (const edge of storage.getEdgesByTo(item.id, label)) {
       const vertex = await storage.getVertex(edge.from);
       if (vertex) {
-        yield pathEnabled ? { ...vertex, path: `${item.path}/${vertex.id}` } : vertex;
+        yield pathEnabled
+          ? { ...vertex, path: `${item.path}/${vertex.id}` }
+          : vertex;
       }
     }
   }
@@ -155,13 +165,17 @@ export async function* getOtherVertices(
     for await (const edge of storage.getEdgesByFrom(item.id)) {
       const otherVertex = await storage.getVertex(edge.to);
       if (otherVertex) {
-        yield pathEnabled ? { ...otherVertex, path: `${item.path}/${otherVertex.id}` } : otherVertex;
+        yield pathEnabled
+          ? { ...otherVertex, path: `${item.path}/${otherVertex.id}` }
+          : otherVertex;
       }
     }
     for await (const edge of storage.getEdgesByTo(item.id)) {
       const otherVertex = await storage.getVertex(edge.from);
       if (otherVertex) {
-        yield pathEnabled ? { ...otherVertex, path: `${item.path}/${otherVertex.id}` } : otherVertex;
+        yield pathEnabled
+          ? { ...otherVertex, path: `${item.path}/${otherVertex.id}` }
+          : otherVertex;
       }
     }
   }

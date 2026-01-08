@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "Node",
+    "lib": ["ESNext"],
+    "strict": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "baseUrl": ".",
+    "paths": {
+      "@graphio/core": ["packages/core/src/index.ts"],
+      "@graphio/storage-memory": ["packages/storage-memory/src/index.ts"],
+      "@graphio/storage-file": ["packages/storage-file/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "dist"]
+}

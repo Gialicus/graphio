@@ -1,4 +1,4 @@
-import { type QueryElement, isVertex, isEdge } from "../types.ts";
+import { type QueryElement, isVertex, isEdge } from "../types";
 
 export async function* filterHas(
   source: AsyncIterable<QueryElement>,
@@ -8,7 +8,8 @@ export async function* filterHas(
   for await (const item of source) {
     if (isVertex(item)) {
       if (value === undefined) {
-        if (key in item.properties || key === "label" || key === "id") yield item;
+        if (key in item.properties || key === "label" || key === "id")
+          yield item;
         continue;
       }
       if (key === "label" && item.label === value) yield item;

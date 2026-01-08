@@ -1,14 +1,14 @@
-import { type GraphioStorage } from "./storage.ts";
+import { type GraphioStorage } from "./storage";
 import {
   type Edge,
   type Vertex,
   type QueryElement,
   type QueryStep,
   QueryType,
-} from "./types.ts";
-import * as traversal from "./steps/traversal.ts";
-import * as filter from "./steps/filter.ts";
-import * as extraction from "./steps/extraction.ts";
+} from "./types";
+import * as traversal from "./steps/traversal";
+import * as filter from "./steps/filter";
+import * as extraction from "./steps/extraction";
 
 export class GremlinQuery<T = any> {
   private storage: GraphioStorage;
