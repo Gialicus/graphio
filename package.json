@@ -9,7 +9,7 @@
   ],
   "scripts": {
     "build": "npm run build --workspaces",
-    "start": "node src/index.ts",
+    "start": "node ./smoke-test.js",
     "test": "node --import tsx --test",
     "lint": "eslint .",
     "format": "prettier --write ."
