@@ -9,6 +9,7 @@ This monorepo consists of the following packages:
 - **[`@graphio/core`](./packages/core)**: The query engine, interfaces, and core logic.
 - **[`@graphio/storage-memory`](./packages/storage-memory)**: In-memory storage implementation.
 - **[`@graphio/storage-file`](./packages/storage-file)**: JSONL file storage implementation.
+- **[`@graphio/storage-sqlite`](./packages/storage-sqlite)**: SQLite storage implementation using native `node:sqlite`.
 
 ## Installation
 

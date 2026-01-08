@@ -1,8 +1,9 @@
 import { Graphio } from "@graphio/core";
-import { FileStorage } from "@graphio/storage-file";
+import { SQLiteStorage } from "@graphio/storage-sqlite";
 import * as fs from "node:fs/promises";
 
-const storage = new FileStorage("./test-db");
+const DB_FILE = "./example.db";
+const storage = new SQLiteStorage(DB_FILE);
 await storage.init();
 const graph = new Graphio(storage);
 
@@ -69,4 +70,5 @@ const g = graph.gremlin();
 const results = await g.V().out("friend").out("friend").withPath().toArray();
 console.log(results);
 
-await fs.rm("./test-db", { recursive: true, force: true });
+await storage.close();
+await fs.rm(DB_FILE, { force: true });

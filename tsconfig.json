@@ -17,7 +17,8 @@
     "paths": {
       "@graphio/core": ["packages/core/src/index.ts"],
       "@graphio/storage-memory": ["packages/storage-memory/src/index.ts"],
-      "@graphio/storage-file": ["packages/storage-file/src/index.ts"]
+      "@graphio/storage-file": ["packages/storage-file/src/index.ts"],
+      "@graphio/storage-sqlite": ["packages/storage-sqlite/src/index.ts"]
     }
   },
   "exclude": ["node_modules", "dist"]
