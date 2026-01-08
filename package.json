@@ -16,9 +16,11 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "@types/node": "^25.0.3",
     "@graphio/core": "*",
     "@graphio/storage-memory": "*",
     "@graphio/storage-file": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.3"
   }
 }
