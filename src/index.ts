@@ -1,9 +1,8 @@
 import { Graphio } from "./graph/graph.ts";
 import { FileStorage } from "./graph/file.ts";
 import * as fs from "node:fs/promises";
-import { constants } from "node:buffer";
 
-const storage = new FileStorage("./data");
+const storage = new FileStorage("./test-db");
 await storage.init();
 const graph = new Graphio(storage);
 
@@ -70,4 +69,4 @@ const g = graph.gremlin();
 const results = await g.V().out("friend").out("friend").withPath().toArray();
 console.log(results);
 
-await fs.rm("./data", { recursive: true, force: true });
+await fs.rm("./test-db", { recursive: true, force: true });
