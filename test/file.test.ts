@@ -19,7 +19,7 @@ describe("FileStorage", () => {
     await fs.rm(TEST_DB_DIR, { recursive: true, force: true });
   });
 
-  test("addVertex e getVertex persistente", async () => {
+  test("addVertex and getVertex persistence", async () => {
     const v: Vertex = {
       id: "v1",
       label: "person",
@@ -27,18 +27,18 @@ describe("FileStorage", () => {
     };
     await storage.addVertex(v);
 
-    // Verifica istanza corrente
+    // Verify current instance
     const result1 = await storage.getVertex("v1");
     assert.deepStrictEqual(result1, v);
 
-    // Verifica persistenza creando una nuova istanza
+    // Verify persistence by creating a new instance
     const storage2 = new FileStorage(TEST_DB_DIR);
     await storage2.init();
     const result2 = await storage2.getVertex("v1");
     assert.deepStrictEqual(result2, v);
   });
 
-  test("addEdge e getEdge persistente", async () => {
+  test("addEdge and getEdge persistence", async () => {
     const e: Edge = { from: "v1", to: "v2", label: "knows" };
     await storage.addEdge(e);
 
@@ -66,7 +66,7 @@ describe("FileStorage", () => {
     assert.ok(results.some((e) => e.to === "v3"));
   });
 
-  test("getVertexIds con filtro", async () => {
+  test("getVertexIds with filter", async () => {
     await storage.addVertex({ id: "1", label: "A", properties: {} });
     await storage.addVertex({ id: "2", label: "B", properties: {} });
 

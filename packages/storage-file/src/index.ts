@@ -4,20 +4,30 @@ import * as readline from "node:readline";
 import { createReadStream } from "node:fs";
 import { type Edge, type Vertex, type GraphioStorage } from "@graphio/core";
 
+/**
+ * JSONL file-based implementation of GraphioStorage.
+ */
 export class FileStorage implements GraphioStorage {
   private baseDir: string;
   private verticesPath: string;
   private edgesPath: string;
 
+  /**
+   * Creates a new FileStorage instance.
+   * @param baseDir The directory where storage files will be located.
+   */
   constructor(baseDir: string) {
     this.baseDir = baseDir;
     this.verticesPath = path.join(baseDir, "vertices.jsonl");
     this.edgesPath = path.join(baseDir, "edges.jsonl");
   }
 
+  /**
+   * Initializes the storage by creating the base directory and required files.
+   */
   async init(): Promise<void> {
     await fs.mkdir(this.baseDir, { recursive: true });
-    // Assicuriamoci che i file esistano per evitare errori di lettura
+    // Ensure files exist to avoid read errors
     await this.ensureFile(this.verticesPath);
     await this.ensureFile(this.edgesPath);
   }
@@ -30,10 +40,12 @@ export class FileStorage implements GraphioStorage {
     }
   }
 
+  /** @inheritdoc */
   async addVertex(vertex: Vertex): Promise<void> {
     await fs.appendFile(this.verticesPath, JSON.stringify(vertex) + "\n");
   }
 
+  /** @inheritdoc */
   async getVertex(id: string): Promise<Vertex | undefined> {
     for await (const vertex of this.getVertices()) {
       if (vertex.id === id) return vertex;
@@ -41,10 +53,12 @@ export class FileStorage implements GraphioStorage {
     return undefined;
   }
 
+  /** @inheritdoc */
   async addEdge(edge: Edge): Promise<void> {
     await fs.appendFile(this.edgesPath, JSON.stringify(edge) + "\n");
   }
 
+  /** @inheritdoc */
   async getEdge(from: string, to: string): Promise<Edge | undefined> {
     for await (const edge of this.getEdges()) {
       if (edge.from === from && edge.to === to) return edge;
@@ -52,6 +66,7 @@ export class FileStorage implements GraphioStorage {
     return undefined;
   }
 
+  /** @inheritdoc */
   async *getVertices(filter?: (v: Vertex) => boolean): AsyncIterable<Vertex> {
     const fileStream = createReadStream(this.verticesPath);
     const rl = readline.createInterface({
@@ -68,6 +83,7 @@ export class FileStorage implements GraphioStorage {
     }
   }
 
+  /** @inheritdoc */
   async *getEdgesByFrom(from: string, label?: string): AsyncIterable<Edge> {
     for await (const edge of this.getEdges()) {
       if (edge.from === from && (!label || edge.label === label)) {
@@ -76,6 +92,7 @@ export class FileStorage implements GraphioStorage {
     }
   }
 
+  /** @inheritdoc */
   async *getEdgesByTo(to: string, label?: string): AsyncIterable<Edge> {
     for await (const edge of this.getEdges()) {
       if (edge.to === to && (!label || edge.label === label)) {
@@ -84,6 +101,7 @@ export class FileStorage implements GraphioStorage {
     }
   }
 
+  /** @inheritdoc */
   async *getEdges(filter?: (e: Edge) => boolean): AsyncIterable<Edge> {
     const fileStream = createReadStream(this.edgesPath);
     const rl = readline.createInterface({
@@ -100,6 +118,7 @@ export class FileStorage implements GraphioStorage {
     }
   }
 
+  /** @inheritdoc */
   async *getVertexIds(filter?: (v: Vertex) => boolean): AsyncIterable<string> {
     for await (const vertex of this.getVertices(filter)) {
       yield vertex.id;

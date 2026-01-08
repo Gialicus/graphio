@@ -9,7 +9,7 @@ describe("Steps: Extraction", () => {
     { id: "2", label: "person", properties: { name: "Jane", age: 25 } },
   ];
 
-  test("extractValues estrae i valori delle proprietà", async () => {
+  test("extractValues extracts property values", async () => {
     const source = (async function* () {
       yield* vertices;
     })();
@@ -22,7 +22,7 @@ describe("Steps: Extraction", () => {
     assert.ok(results.includes("Jane"));
   });
 
-  test("extractIds estrae gli ID", async () => {
+  test("extractIds extracts IDs", async () => {
     const source = (async function* () {
       yield* vertices;
     })();
@@ -35,7 +35,7 @@ describe("Steps: Extraction", () => {
     assert.ok(results.includes("2"));
   });
 
-  test("extractLabels estrae le label", async () => {
+  test("extractLabels extracts labels", async () => {
     const source = (async function* () {
       yield* vertices;
     })();
@@ -47,7 +47,7 @@ describe("Steps: Extraction", () => {
     assert.ok(results.every((l) => l === "person"));
   });
 
-  test("extractProperties estrae l'oggetto proprietà", async () => {
+  test("extractProperties extracts the properties object", async () => {
     const source = (async function* () {
       yield* vertices;
     })();

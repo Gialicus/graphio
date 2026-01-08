@@ -4,7 +4,7 @@ import { Graphio } from "@graphio/core";
 import { InMemoryStorage } from "@graphio/storage-memory";
 
 describe("Graphio", () => {
-  test("addVertex lancia errore se il vertice esiste già", async () => {
+  test("addVertex throws error if vertex already exists", async () => {
     const storage = new InMemoryStorage();
     const graph = new Graphio(storage);
     const v = { id: "1", label: "person", properties: {} };
@@ -15,7 +15,7 @@ describe("Graphio", () => {
     });
   });
 
-  test("addEdge lancia errore se l'arco esiste già", async () => {
+  test("addEdge throws error if edge already exists", async () => {
     const storage = new InMemoryStorage();
     const graph = new Graphio(storage);
     const e = { from: "1", to: "2", label: "knows" };
@@ -26,7 +26,7 @@ describe("Graphio", () => {
     });
   });
 
-  test("getVertex e getEdge delegano allo storage", async () => {
+  test("getVertex and getEdge delegate to storage", async () => {
     const storage = new InMemoryStorage();
     const graph = new Graphio(storage);
     const v = { id: "1", label: "person", properties: {} };
@@ -42,12 +42,12 @@ describe("Graphio", () => {
     assert.deepStrictEqual(edge, e);
   });
 
-  test("gremlin() ritorna un'istanza di GremlinQuery", async () => {
+  test("gremlin() returns a GremlinQuery instance", async () => {
     const storage = new InMemoryStorage();
     const graph = new Graphio(storage);
     const query = graph.gremlin();
     assert.ok(query);
-    // Verifica indiretta che sia una GremlinQuery tramite la presenza di metodi noti
+    // Indirect verification that it is a GremlinQuery by checking for known methods
     assert.strictEqual(typeof query.V, "function");
   });
 });

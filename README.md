@@ -1,22 +1,22 @@
 # Graphio Monorepo
 
-Un motore di database a grafo leggero in TypeScript con supporto per query simili a Gremlin.
+A lightweight graph database engine in TypeScript with Gremlin-like query support.
 
-## Struttura del Progetto
+## Project Structure
 
-Il monorepo è composto dai seguenti pacchetti:
+This monorepo consists of the following packages:
 
-- **[`@graphio/core`](./packages/core)**: Il motore di query, le interfacce e la logica core.
-- **[`@graphio/storage-memory`](./packages/storage-memory)**: Implementazione di storage in-memory.
-- **[`@graphio/storage-file`](./packages/storage-file)**: Implementazione di storage su file JSONL.
+- **[`@graphio/core`](./packages/core)**: The query engine, interfaces, and core logic.
+- **[`@graphio/storage-memory`](./packages/storage-memory)**: In-memory storage implementation.
+- **[`@graphio/storage-file`](./packages/storage-file)**: JSONL file storage implementation.
 
-## Installazione
+## Installation
 
 ```bash
 npm install @graphio/core @graphio/storage-memory
 ```
 
-## Esempio d'uso
+## Usage Example
 
 ```typescript
 import { Graphio } from "@graphio/core";
@@ -41,11 +41,11 @@ const friends = await graph.gremlin().V("1").out("friend").toArray();
 console.log(friends);
 ```
 
-## Sviluppo
+## Development
 
 ### Build
 
-Per compilare tutti i pacchetti:
+To compile all packages:
 
 ```bash
 npm run build
@@ -53,12 +53,12 @@ npm run build
 
 ### Test
 
-Per eseguire i test:
+To run tests:
 
 ```bash
 npm test
 ```
 
-## Licenza
+## License
 
 MIT

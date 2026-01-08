@@ -12,7 +12,7 @@ describe("Steps: Filter", () => {
 
   const edges: Edge[] = [{ from: "1", to: "2", label: "friend" }];
 
-  test("filterHas filtra per proprietà", async () => {
+  test("filterHas filters by property", async () => {
     const source = (async function* () {
       yield* vertices;
     })();
@@ -24,7 +24,7 @@ describe("Steps: Filter", () => {
     assert.strictEqual(results[0].properties.name, "John");
   });
 
-  test("filterLabel filtra per label", async () => {
+  test("filterLabel filters by label", async () => {
     const source = (async function* () {
       yield* vertices;
     })();
@@ -36,7 +36,7 @@ describe("Steps: Filter", () => {
     assert.strictEqual(results[0].label, "company");
   });
 
-  test("filterId filtra per ID", async () => {
+  test("filterId filters by ID", async () => {
     const source = (async function* () {
       yield* vertices;
     })();
@@ -48,7 +48,7 @@ describe("Steps: Filter", () => {
     assert.strictEqual(results[0].id, "2");
   });
 
-  test("filterDedup rimuove i duplicati", async () => {
+  test("filterDedup removes duplicates", async () => {
     const source = (async function* () {
       yield vertices[0];
       yield vertices[0];

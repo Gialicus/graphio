@@ -4,7 +4,7 @@ import { InMemoryStorage } from "@graphio/storage-memory";
 import { type Vertex, type Edge } from "@graphio/core";
 
 describe("InMemoryStorage", () => {
-  test("addVertex e getVertex", async () => {
+  test("addVertex and getVertex", async () => {
     const storage = new InMemoryStorage();
     const v: Vertex = {
       id: "v1",
@@ -18,13 +18,13 @@ describe("InMemoryStorage", () => {
     assert.deepStrictEqual(result, v);
   });
 
-  test("getVertex ritorna undefined per ID inesistente", async () => {
+  test("getVertex returns undefined for non-existent ID", async () => {
     const storage = new InMemoryStorage();
     const result = await storage.getVertex("non-existent");
     assert.strictEqual(result, undefined);
   });
 
-  test("addEdge e getEdge", async () => {
+  test("addEdge and getEdge", async () => {
     const storage = new InMemoryStorage();
     const e: Edge = { from: "v1", to: "v2", label: "knows" };
 
@@ -34,7 +34,7 @@ describe("InMemoryStorage", () => {
     assert.deepStrictEqual(result, e);
   });
 
-  test("addEdge evita duplicati identici", async () => {
+  test("addEdge avoids identical duplicates", async () => {
     const storage = new InMemoryStorage();
     const e: Edge = { from: "v1", to: "v2", label: "knows" };
 
@@ -48,7 +48,7 @@ describe("InMemoryStorage", () => {
     assert.strictEqual(count, 1);
   });
 
-  test("getEdgesByFrom utilizza l'indice outEdges", async () => {
+  test("getEdgesByFrom uses outEdges index", async () => {
     const storage = new InMemoryStorage();
     const e1: Edge = { from: "v1", to: "v2", label: "knows" };
     const e2: Edge = { from: "v1", to: "v3", label: "likes" };
@@ -66,7 +66,7 @@ describe("InMemoryStorage", () => {
     assert.ok(results.some((e) => e.to === "v3"));
   });
 
-  test("getEdgesByTo utilizza l'indice inEdges", async () => {
+  test("getEdgesByTo uses inEdges index", async () => {
     const storage = new InMemoryStorage();
     const e1: Edge = { from: "v1", to: "v2", label: "knows" };
     const e2: Edge = { from: "v3", to: "v2", label: "likes" };
@@ -84,7 +84,7 @@ describe("InMemoryStorage", () => {
     assert.ok(results.some((e) => e.from === "v3"));
   });
 
-  test("getVertices con filtro", async () => {
+  test("getVertices with filter", async () => {
     const storage = new InMemoryStorage();
     await storage.addVertex({ id: "1", label: "A", properties: {} });
     await storage.addVertex({ id: "2", label: "B", properties: {} });

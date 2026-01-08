@@ -28,7 +28,7 @@ describe("Steps: Traversal", () => {
     await storage.addEdge({ from: "2", to: "3", label: "friend" });
   });
 
-  test("traverseOut attraversa gli archi uscenti", async () => {
+  test("traverseOut traverses outgoing edges", async () => {
     const source: AsyncIterable<Vertex> = (async function* () {
       yield (await storage.getVertex("1")) as Vertex;
     })();
@@ -42,7 +42,7 @@ describe("Steps: Traversal", () => {
     assert.strictEqual(results[0].id, "2");
   });
 
-  test("traverseIn attraversa gli archi entranti", async () => {
+  test("traverseIn traverses incoming edges", async () => {
     const source: AsyncIterable<Vertex> = (async function* () {
       yield (await storage.getVertex("2")) as Vertex;
     })();
@@ -56,7 +56,7 @@ describe("Steps: Traversal", () => {
     assert.strictEqual(results[0].id, "1");
   });
 
-  test("traverseBoth attraversa in entrambe le direzioni", async () => {
+  test("traverseBoth traverses in both directions", async () => {
     const source: AsyncIterable<Vertex> = (async function* () {
       yield (await storage.getVertex("2")) as Vertex;
     })();
@@ -72,7 +72,7 @@ describe("Steps: Traversal", () => {
     assert.ok(ids.includes("3"));
   });
 
-  test("getOutEdges recupera gli archi uscenti", async () => {
+  test("getOutEdges retrieves outgoing edges", async () => {
     const source: AsyncIterable<Vertex> = (async function* () {
       yield (await storage.getVertex("1")) as Vertex;
     })();
@@ -86,7 +86,7 @@ describe("Steps: Traversal", () => {
     assert.strictEqual(results[0].to, "2");
   });
 
-  test("getInVertices recupera i vertici di destinazione degli archi", async () => {
+  test("getInVertices retrieves target vertices of edges", async () => {
     const edges = storage.getEdges();
     const results: Vertex[] = [];
     for await (const v of traversal.getInVertices(storage, edges)) {

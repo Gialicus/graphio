@@ -6,7 +6,7 @@ const storage = new FileStorage("./test-db");
 await storage.init();
 const graph = new Graphio(storage);
 
-// Vertici
+// Vertices
 await graph.addVertex({
   id: "1",
   label: "person",
@@ -48,7 +48,7 @@ await graph.addVertex({
   properties: { name: "Alice", age: 35, city: "Milan" },
 });
 
-// Archi
+// Edges
 await graph.addEdge({ from: "1", to: "2", label: "friend" });
 await graph.addEdge({ from: "2", to: "3", label: "friend" });
 await graph.addEdge({ from: "1", to: "4", label: "worksAt" });
@@ -63,7 +63,7 @@ await graph.addEdge({ from: "8", to: "5", label: "worksAt" });
 await graph.addEdge({ from: "8", to: "3", label: "friend" });
 await graph.addEdge({ from: "8", to: "2", label: "friend" });
 
-// Test API Gremlin
+// Test Gremlin API
 const g = graph.gremlin();
 
 const results = await g.V().out("friend").out("friend").withPath().toArray();
