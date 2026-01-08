@@ -1,43 +1,14 @@
 import { type GraphioStorage } from "./storage.ts";
-import { type Edge, type Vertex } from "./graph.ts";
-
-type QueryElement = Vertex | Edge | string | unknown;
-
-const QueryType = {
-  VERTICES: "VERTICES",
-  EDGES: "EDGES",
-  VALUES: "VALUES",
-  LABELS: "LABELS",
-  IDS: "IDS",
-  PROPERTIES: "PROPERTIES",
-} as const;
-
-type QueryType = (typeof QueryType)[keyof typeof QueryType];
-
-type QueryStep =
-  | { type: "V"; ids?: string | string[] }
-  | { type: "E" }
-  | { type: "out"; label?: string }
-  | { type: "in"; label?: string }
-  | { type: "both"; label?: string }
-  | { type: "outE"; label?: string }
-  | { type: "inE"; label?: string }
-  | { type: "bothE"; label?: string }
-  | { type: "inV" }
-  | { type: "outV" }
-  | { type: "otherV" }
-  | { type: "has"; key: string; value?: unknown }
-  | { type: "hasLabel"; label: string | string[] }
-  | { type: "hasId"; id: string | string[] }
-  | { type: "values"; keys?: string | string[] }
-  | { type: "label" }
-  | { type: "id" }
-  | { type: "properties" }
-  | { type: "limit"; n: number }
-  | { type: "skip"; n: number }
-  | { type: "range"; start: number; end: number }
-  | { type: "dedup" }
-  | { type: "withPath" };
+import {
+  type Edge,
+  type Vertex,
+  type QueryElement,
+  type QueryStep,
+  QueryType,
+} from "./types.ts";
+import * as traversal from "./steps/traversal.ts";
+import * as filter from "./steps/filter.ts";
+import * as extraction from "./steps/extraction.ts";
 
 export class GremlinQuery {
   private storage: GraphioStorage;
@@ -213,52 +184,80 @@ export class GremlinQuery {
           current = this.getEdges();
           break;
         case "out":
-          current = this.traverseOut(current, step.label, pathEnabled);
+          current = traversal.traverseOut(
+            this.storage,
+            current,
+            step.label,
+            pathEnabled
+          );
           break;
         case "in":
-          current = this.traverseIn(current, step.label, pathEnabled);
+          current = traversal.traverseIn(
+            this.storage,
+            current,
+            step.label,
+            pathEnabled
+          );
           break;
         case "both":
-          current = this.traverseBoth(current, step.label, pathEnabled);
+          current = traversal.traverseBoth(
+            this.storage,
+            current,
+            step.label,
+            pathEnabled
+          );
           break;
         case "outE":
-          current = this.getOutEdges(current, step.label);
+          current = traversal.getOutEdges(this.storage, current, step.label);
           break;
         case "inE":
-          current = this.getInEdges(current, step.label);
+          current = traversal.getInEdges(this.storage, current, step.label);
           break;
         case "bothE":
-          current = this.getBothEdges(current, step.label);
+          current = traversal.getBothEdges(this.storage, current, step.label);
           break;
         case "inV":
-          current = this.getInVertices(current, pathEnabled);
+          current = traversal.getInVertices(this.storage, current, pathEnabled);
           break;
         case "outV":
-          current = this.getOutVertices(current, pathEnabled);
+          current = traversal.getOutVertices(
+            this.storage,
+            current,
+            pathEnabled
+          );
           break;
-        case "otherV":
-          current = this.getOtherVertices(current, i, pathEnabled);
+        case "otherV": {
+          const lastStep = this.steps[i - 1];
+          const isFromInE =
+            lastStep?.type === "inE" || lastStep?.type === "outV";
+          current = traversal.getOtherVertices(
+            this.storage,
+            current,
+            isFromInE,
+            pathEnabled
+          );
           break;
+        }
         case "has":
-          current = this.filterHas(current, step.key, step.value);
+          current = filter.filterHas(current, step.key, step.value);
           break;
         case "hasLabel":
-          current = this.filterLabel(current, step.label);
+          current = filter.filterLabel(current, step.label);
           break;
         case "hasId":
-          current = this.filterId(current, step.id);
+          current = filter.filterId(current, step.id);
           break;
         case "values":
-          current = this.extractValues(current, step.keys);
+          current = extraction.extractValues(current, step.keys);
           break;
         case "label":
-          current = this.extractLabels(current);
+          current = extraction.extractLabels(current);
           break;
         case "id":
-          current = this.extractIds(current);
+          current = extraction.extractIds(current);
           break;
         case "properties":
-          current = this.extractProperties(current);
+          current = extraction.extractProperties(current);
           break;
         case "limit":
           limitVal = step.n;
@@ -271,7 +270,7 @@ export class GremlinQuery {
           rangeE = step.end;
           break;
         case "dedup":
-          current = this.filterDedup(current);
+          current = filter.filterDedup(current);
           break;
       }
     }
@@ -317,331 +316,15 @@ export class GremlinQuery {
           yield pathEnabled ? { ...vertex, path: vertex.id } : vertex;
         }
       }
-    } else {
-      for await (const vertex of this.storage.getVertices()) {
-        yield pathEnabled ? { ...vertex, path: vertex.id } : vertex;
-      }
+      return;
+    }
+
+    for await (const vertex of this.storage.getVertices()) {
+      yield pathEnabled ? { ...vertex, path: vertex.id } : vertex;
     }
   }
 
   private async *getEdges(): AsyncIterableIterator<Edge> {
     yield* this.storage.getEdges();
-  }
-
-  private async *traverseOut(
-    source: AsyncIterable<QueryElement>,
-    label?: string,
-    pathEnabled = false
-  ): AsyncIterableIterator<Vertex> {
-    for await (const item of source) {
-      if (this.isVertex(item)) {
-        for await (const edge of this.storage.getEdgesByFrom(item.id, label)) {
-          const vertex = await this.storage.getVertex(edge.to);
-          if (vertex) {
-            if (pathEnabled) {
-              yield { ...vertex, path: `${item.path}/${vertex.id}` };
-            } else {
-              yield vertex;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  private async *traverseIn(
-    source: AsyncIterable<QueryElement>,
-    label?: string,
-    pathEnabled = false
-  ): AsyncIterableIterator<Vertex> {
-    for await (const item of source) {
-      if (this.isVertex(item)) {
-        for await (const edge of this.storage.getEdgesByTo(item.id, label)) {
-          const vertex = await this.storage.getVertex(edge.from);
-          if (vertex) {
-            if (pathEnabled) {
-              yield { ...vertex, path: `${item.path}/${vertex.id}` };
-            } else {
-              yield vertex;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  private async *traverseBoth(
-    source: AsyncIterable<QueryElement>,
-    label?: string,
-    pathEnabled = false
-  ): AsyncIterableIterator<Vertex> {
-    for await (const item of source) {
-      if (this.isVertex(item)) {
-        for await (const edge of this.storage.getEdgesByFrom(item.id, label)) {
-          const vertex = await this.storage.getVertex(edge.to);
-          if (vertex) {
-            if (pathEnabled) {
-              yield { ...vertex, path: `${item.path}/${vertex.id}` };
-            } else {
-              yield vertex;
-            }
-          }
-        }
-        for await (const edge of this.storage.getEdgesByTo(item.id, label)) {
-          const vertex = await this.storage.getVertex(edge.from);
-          if (vertex) {
-            if (pathEnabled) {
-              yield { ...vertex, path: `${item.path}/${vertex.id}` };
-            } else {
-              yield vertex;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  private async *getOutEdges(
-    source: AsyncIterable<QueryElement>,
-    label?: string
-  ): AsyncIterableIterator<Edge> {
-    for await (const item of source) {
-      if (this.isVertex(item)) {
-        yield* this.storage.getEdgesByFrom(item.id, label);
-      }
-    }
-  }
-
-  private async *getInEdges(
-    source: AsyncIterable<QueryElement>,
-    label?: string
-  ): AsyncIterableIterator<Edge> {
-    for await (const item of source) {
-      if (this.isVertex(item)) {
-        yield* this.storage.getEdgesByTo(item.id, label);
-      }
-    }
-  }
-
-  private async *getBothEdges(
-    source: AsyncIterable<QueryElement>,
-    label?: string
-  ): AsyncIterableIterator<Edge> {
-    for await (const item of source) {
-      if (this.isVertex(item)) {
-        yield* this.storage.getEdgesByFrom(item.id, label);
-        yield* this.storage.getEdgesByTo(item.id, label);
-      }
-    }
-  }
-
-  private async *getInVertices(
-    source: AsyncIterable<QueryElement>,
-    pathEnabled = false
-  ): AsyncIterableIterator<Vertex> {
-    for await (const item of source) {
-      if (this.isEdge(item)) {
-        const vertex = await this.storage.getVertex(item.to);
-        if (vertex) {
-          yield pathEnabled ? { ...vertex, path: vertex.id } : vertex;
-        }
-      }
-    }
-  }
-
-  private async *getOutVertices(
-    source: AsyncIterable<QueryElement>,
-    pathEnabled = false
-  ): AsyncIterableIterator<Vertex> {
-    for await (const item of source) {
-      if (this.isEdge(item)) {
-        const vertex = await this.storage.getVertex(item.from);
-        if (vertex) {
-          yield pathEnabled ? { ...vertex, path: vertex.id } : vertex;
-        }
-      }
-    }
-  }
-
-  private async *getOtherVertices(
-    source: AsyncIterable<QueryElement>,
-    stepIndex: number,
-    pathEnabled = false
-  ): AsyncIterableIterator<Vertex> {
-    const lastStep = this.steps[stepIndex - 1];
-    const isFromInE = lastStep?.type === "inE" || lastStep?.type === "outV";
-
-    for await (const item of source) {
-      if (this.isEdge(item)) {
-        const vertexId = isFromInE ? item.to : item.from;
-        const vertex = await this.storage.getVertex(vertexId);
-        if (vertex) {
-          yield pathEnabled ? { ...vertex, path: vertex.id } : vertex;
-        }
-      } else if (this.isVertex(item)) {
-        for await (const edge of this.storage.getEdgesByFrom(item.id)) {
-          const otherVertex = await this.storage.getVertex(edge.to);
-          if (otherVertex) {
-            if (pathEnabled) {
-              yield { ...otherVertex, path: `${item.path}/${otherVertex.id}` };
-            } else {
-              yield otherVertex;
-            }
-          }
-        }
-        for await (const edge of this.storage.getEdgesByTo(item.id)) {
-          const otherVertex = await this.storage.getVertex(edge.from);
-          if (otherVertex) {
-            if (pathEnabled) {
-              yield { ...otherVertex, path: `${item.path}/${otherVertex.id}` };
-            } else {
-              yield otherVertex;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  private async *filterHas(
-    source: AsyncIterable<QueryElement>,
-    key: string,
-    value?: unknown
-  ): AsyncIterableIterator<QueryElement> {
-    for await (const item of source) {
-      if (this.isVertex(item)) {
-        if (value === undefined) {
-          if (key in item.properties || key === "label" || key === "id")
-            yield item;
-        } else {
-          if (key === "label" && item.label === value) yield item;
-          else if (key === "id" && item.id === value) yield item;
-          else if (item.properties[key] === value) yield item;
-        }
-      } else if (this.isEdge(item)) {
-        if (value === undefined) {
-          if (key === "label" || key === "from" || key === "to") yield item;
-        } else {
-          if (key === "label" && item.label === value) yield item;
-          else if (key === "from" && item.from === value) yield item;
-          else if (key === "to" && item.to === value) yield item;
-        }
-      }
-    }
-  }
-
-  private async *filterLabel(
-    source: AsyncIterable<QueryElement>,
-    label: string | string[]
-  ): AsyncIterableIterator<QueryElement> {
-    const labels = Array.isArray(label) ? label : [label];
-    const labelSet = new Set(labels);
-    for await (const item of source) {
-      if (
-        (this.isVertex(item) || this.isEdge(item)) &&
-        labelSet.has(item.label)
-      ) {
-        yield item;
-      }
-    }
-  }
-
-  private async *filterId(
-    source: AsyncIterable<QueryElement>,
-    id: string | string[]
-  ): AsyncIterableIterator<QueryElement> {
-    const ids = Array.isArray(id) ? id : [id];
-    const idSet = new Set(ids);
-    for await (const item of source) {
-      if (this.isVertex(item) && idSet.has(item.id)) {
-        yield item;
-      } else if (this.isEdge(item)) {
-        if (idSet.has(item.from) || idSet.has(item.to)) yield item;
-      }
-    }
-  }
-
-  private async *extractValues(
-    source: AsyncIterable<QueryElement>,
-    keys?: string | string[]
-  ): AsyncIterableIterator<unknown> {
-    const keyArray = keys ? (Array.isArray(keys) ? keys : [keys]) : undefined;
-    for await (const item of source) {
-      if (this.isVertex(item)) {
-        if (keyArray) {
-          for (const key of keyArray) {
-            if (key in item.properties) yield item.properties[key];
-          }
-        } else {
-          yield* Object.values(item.properties);
-        }
-      }
-    }
-  }
-
-  private async *extractLabels(
-    source: AsyncIterable<QueryElement>
-  ): AsyncIterableIterator<string> {
-    for await (const item of source) {
-      if (this.isVertex(item) || this.isEdge(item)) yield item.label;
-    }
-  }
-
-  private async *extractIds(
-    source: AsyncIterable<QueryElement>
-  ): AsyncIterableIterator<string> {
-    for await (const item of source) {
-      if (this.isVertex(item)) yield item.id;
-      else if (this.isEdge(item)) {
-        yield item.from;
-        yield item.to;
-      }
-    }
-  }
-
-  private async *extractProperties(
-    source: AsyncIterable<QueryElement>
-  ): AsyncIterableIterator<Record<string, unknown>> {
-    for await (const item of source) {
-      if (this.isVertex(item)) yield item.properties;
-    }
-  }
-
-  private async *filterDedup(
-    source: AsyncIterable<QueryElement>
-  ): AsyncIterableIterator<QueryElement> {
-    const seen = new Set<unknown>();
-    for await (const item of source) {
-      let key: unknown = item;
-      if (this.isVertex(item)) key = `v:${item.id}`;
-      else if (this.isEdge(item))
-        key = `e:${item.from}-${item.to}-${item.label}`;
-
-      if (!seen.has(key)) {
-        seen.add(key);
-        yield item;
-      }
-    }
-  }
-
-  private isVertex(item: QueryElement): item is Vertex {
-    return (
-      typeof item === "object" &&
-      item !== null &&
-      "id" in item &&
-      "label" in item &&
-      "properties" in item
-    );
-  }
-
-  private isEdge(item: QueryElement): item is Edge {
-    return (
-      typeof item === "object" &&
-      item !== null &&
-      "from" in item &&
-      "to" in item &&
-      "label" in item &&
-      !("properties" in item)
-    );
   }
 }

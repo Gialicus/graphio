@@ -1,4 +1,4 @@
-import { type Edge, type Vertex } from "./graph.ts";
+import { type Edge, type Vertex } from "./types.ts";
 
 export interface GraphioStorage {
   addVertex(vertex: Vertex): Promise<void>;

@@ -1,18 +1,6 @@
 import { type GraphioStorage } from "./storage.ts";
 import { GremlinQuery } from "./gremlin.ts";
-
-export type Vertex = {
-  id: string;
-  label: string;
-  properties: Record<string, unknown>;
-  path?: string;
-};
-
-export type Edge = {
-  from: string;
-  to: string;
-  label: string;
-};
+import { type Vertex, type Edge } from "./types.ts";
 
 export class Graphio {
   private storage: GraphioStorage;
